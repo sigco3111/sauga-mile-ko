@@ -1,6 +1,6 @@
 // общее для всех машин: кузов на рёбрах, развёртка с тушью, кабина, арки, колёса, перекраска. +x вперёд, метры
 import {THREE,B,PI,clamp,lerp,rnd,rr,pick,tex,paint,withAid,reseed,stroke,mergeGeometries} from './ink.js';
-export const SF='"Sofia Sans Extra Condensed"',IK='#0b0c14',K='#141824',N='#232d4a',GM='#59637a',OR='#f0761c',CREAM='#efe9dc',RED='#d3202b',TEAL='#2fe6cf';
+export const SF='"Sofia Sans Extra Condensed","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif',IK='#0b0c14',K='#141824',N='#232d4a',GM='#59637a',OR='#f0761c',CREAM='#efe9dc',RED='#d3202b',TEAL='#2fe6cf';
 export const C1='#010203',C2='#030201'; // метки: сюда при покраске встают цвета кузова
 const same=(a,i,c)=>Math.abs(a.getX(i)-c.r)+Math.abs(a.getY(i)-c.g)+Math.abs(a.getZ(i)-c.b)<2e-5;
 const lum=c=>{const q=new THREE.Color(c);return q.r*.3+q.g*.59+q.b*.11};

@@ -10,7 +10,7 @@ const C=[[bd(.90,[1.28,1.28,1.28,1.375,1.385,1.36,1.32,1.24]),f(0)],
  [f(.88),[.94,.955,.965,.975,.955,.952,.952,.952,.945,.95,.975,.96,.94,.89]],[f(.66),[.93,.945,.95,.96,.945,.942,.942,.942,.938,.94,.96,.95,.93,.88]],
  [f(.53),[.88,.89,.90,.91,.90,.90,.90,.90,.90,.90,.91,.90,.88,.84]]];
 export class Moose extends Rig{constructor(o={}){super({X0,C,WX:[-1.30,2.40],WR:[.47,.47],RA:[.55,.55],BU:[.0,.010,.016,.010,.006,.002],color:'#12a36b',stripe:'maple',...o});
-  const R=this,flat=R.flat=hero({shine:.25}),dark=hero({color:'#0b0e18',rim:.1}),b=new B(),l=new B(),t=new B();R.kind='moose';R.name='MOOSE';R.say='SHOVES TRAFFIC';R.H=2.08;R.num='289';R.front=3.6;R.hull();
+  const R=this,flat=R.flat=hero({shine:.25}),dark=hero({color:'#0b0e18',rim:.1}),b=new B(),l=new B(),t=new B();R.kind='moose';R.name='무스';R.say='차를 밀어낸다';R.H=2.08;R.num='289';R.front=3.6;R.hull();
   R.cap(R.L0+.012,-1,dark);R.cap(R.L1-.012,1,dark);b.box(5.3,.12,1.3,'#0b0e18',[.45,.52,0],[0,0,0],.1);b.box(1.9,.6,1.6,'#0b0e18',[.55,.86,0],[0,0,0],.1);
   // кабина плоскими панелями
   const gl=hero({color:'#0d3038',glass:1,rim:.2}),box=hero({color:'#141824',shine:.35}),top=R.shell(1,{shine:.4}),pil=R.shell(1,{shine:.4}),y0=1.25,y1=1.93,zb=.885,zt=.755,xf=1.66,xt=.92,xr=-.65,xs=-.50;

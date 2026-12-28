@@ -1,74 +1,76 @@
-# Sauga Mile: Beat the Architect
+# 사우가 마일: 아키텍트를 이겨라 | Sauga Mile: Beat the Architect
 
-A midnight 3D browser street-racing game down a real 1-mile stretch of Burnhamthorpe Rd in Mississauga, Ontario, Canada. Built with Three.js, procedural ink shaders, synthesized audio, and an in-engine 30-second promo trailer, bundled into a single 1.4 MB HTML file.
+새벽 한 시, 온타리오 미시소가의 번햄손 로드 1마일을 질주하는 3D 브라우저 스트리트 레이싱입니다. Three.js와 절차적 잉크 셰이더, 실시간 합성 오디오로 만들어졌고, 게임 안에서 렌더링한 30초 예고편까지 한 파일에 들어 있습니다.
 
-**Play live:** https://komkov.ca/sauga-mile/
+[GrantBrick의 원작](https://github.com/GrantBrick/sauga-mile)을 바탕으로 한 **비공식 한국어판**입니다. 원문 README는 [README.en.md](README.en.md)에 그대로 두었습니다. 코드와 에셋의 권리는 원작자에게 있고, 이 판은 원작의 MIT 라이선스를 그대로 따릅니다.
 
-## Quick Start
+![한국어판 PC 실행 화면: 로딩 화면과 한국어 문구](sauga-mile-ko-pc.png)
 
-```bash
+한국어판을 PC 브라우저(1280×800)에서 실제로 열어 촬영했습니다. 로딩 화면의 문구, 하단의 소개·기여자 표기가 한국어로 표시됩니다. 이 테스트 환경은 소프트웨어 렌더러(SwiftShader)만 있어서 3D 장면 자체는 화면에 그려지지 않았습니다. 실제 GPU가 있는 브라우저에서는 원작과 동일하게 3D 거리와 차량이 보입니다.
+
+## 게임 소개
+
+- 무대는 실제 미시소가 번햄손 로드 1마일 구간입니다. 건물 윤곽은 OpenStreetMap 데이터를, 세부는 현장 사진 약 90장을 참고해 만들었습니다.
+- 세 대의 차 중 하나를 골라 29.00초를 달리는 유령 라이벌 **아키텍트**의 기록을 이겨야 합니다.
+- 중간중간 게이트를 통과할 때마다 아키텍트와의 시간 차가 표시됩니다. 앞서면 초록, 뒤지면 빨강입니다.
+- 메뉴, 차고(색·줄무늬), 출발 카운트다운, 결과 보드까지 모두 게임 안 3D 공간에 세워진 간판입니다.
+
+## 조작
+
+| 동작 | 키 |
+| --- | --- |
+| 선택·시작 | Enter · Space · 방향키 |
+| 조향 | ← → (또는 A · D), 터치에서는 드래그 |
+| 가속·제동 | Space (GO 표시에서 Space로 출발, 달리는 중 Space로 제동) |
+| 재시작 | R |
+| 메뉴로 | Esc |
+| 음소거 | M |
+
+## 구현된 시스템
+
+- **주행 시뮬레이션 (`src/sim.js`)**: 화면 없이도 계산되는 결정론적 주행 모델입니다. 차종마다 가속도, 최고 속도, 차선 변경 속도, 접지력, 충돌 시 잃는 속도, 충돌 후 엔진이 멈추는 시간이 따로 정의돼 있습니다(예: 볼트는 가속 17 m/s²·최고 55.7 m/s·충돌 시 속도 80% 손실, 슬라이더는 접지력 9.5로 코너에 강함). 트래픽·교차로 이벤트·게이트 분할 시간도 이 모듈이 정합니다.
+- **아키텍트 기록**: 목표 기록 29.00초와 6개 게이트의 기준 분할(5.44 / 9.03 / 12.26 / 19.14 / 24.32 / 28.43초)이 고정값으로 들어 있고, 각 게이트 통과 시 누적 시간 차를 계산해 화면에 띄웁니다.
+- **교통과 도시 (`src/traffic.js`, `src/city.js`, `src/confed.js`, `src/absolute.js`)**: 같은 방향 흐름 차량, 교차로에서 튀어나오는 차, 버스·소방차·청소차, 공사 구간, 마지막 구간의 붉은 다리가 실제 좌표로 배치됩니다. 좌표는 도서관을 원점으로 한 미터 단위 실측 기준입니다.
+- **잉크 셰이더 (`src/ink.js`)**: 만화풍 셀 셰이딩 위에 손으로 그린 듯한 외곽선, 종이 질감, 속도선, 블룸을 얹습니다. 지오메트리는 `src/tight.js`에서 정적 병합·양자화해 모바일 메모리를 줄입니다.
+- **메뉴와 결과 보드 (`src/sign.js`, `src/road.js`)**: 캔버스 텍스처로 글자를 그려 3D 판에 붙이고, 판의 각 버튼 영역을 광선 충돌로 눌러 조작합니다. 결과 보드는 YOU/아키텍트 기록과 개인 최고 기록을 함께 보여 줍니다.
+- **예고편 (`src/comic.js`)**: 같은 맵 위에서 카메라 키프레임만 바꿔 30초짜리 "아키텍트는 누구?" 영상을 실시간으로 재생합니다. 별도 영상 파일이 없습니다.
+- **오디오 (`src/sound.js`, `src/engines.js`, `src/tune.js`)**: 엔진음 루프는 실린더 압력 시뮬레이터(firing-order)로 미리 계산해 `sound.json`에 담았고, 전기차 휘파람·충돌·관중 소리는 실행 중에 합성합니다.
+- **보너스와 연출 (`src/boon.js`, `src/life.js`, `src/finale.js`)**: 먹은 보너스가 차체에 링 충격과 불꽃으로 붙고, 메뉴가 열려 있는 동안 교차로에는 보행자와 너구리, 낙엽이 움직입니다.
+
+## 한국어판에서 바꾼 것
+
+- 로딩 화면의 대기 문구 12개, 메뉴(플레이·아키텍트는 누구?·차를 골라라·출발·뒤로), 차량 이름과 설명(볼트/무스/슬라이더), 주행 중 표시(아키텍트 ±시간, 터보·들이받기·-1초, 조작 안내), 결과 보드(아키텍트를 이겼다/승리, 다시·공유·메뉴, 개인 최고 기록), 예고편 건너뛰기 문구를 한국어로 옮겼습니다.
+- 캔버스 글꼴 스택에 한국어 글꼴(Noto Sans KR)을 넣고, 화면에 쓰이는 글자만 골라 만든 서브셋(약 48KB)을 HTML에 내장했습니다. 시스템에 한국어 글꼴이 없어도 동일하게 보입니다.
+- 원작의 저장 키(`saugaMile`, `saugaInk`, `saugaMute`)와 기록 판정, 목표 기록 29.00초는 그대로 두었습니다. 기존 기록이 이어집니다.
+- 로고 간판(SAUGAMILE)은 원작의 3D 글자 지오메트리를 그대로 씁니다. 한글 로고를 새로 만들면 원작 디자인이 깨져서, 영문 로고는 유지하고 그 아래 부제만 한국어로 바꿨습니다.
+
+## 실행과 빌드
+
+```sh
 npm install
-npm run build
-npx serve dist
+npm run build          # dist/index.html (약 1.5MB, 글꼴·셰이더·사운드 포함) + dist/sound.json
+npx serve dist         # 로컬 확인
 ```
 
-`npm run build` outputs `dist/index.html` (~1.4 MB, includes fonts, shaders, procedural textures, and the in-engine trailer) and `dist/sound.json` (baked engine RPM loops + synthwave track).
+`npm run build`는 esbuild로 `src/look.js`를 번들해 `src/look.html`에 인라인합니다. 글꼴은 `@fontsource`의 woff2를 base64로, 한국어 서브셋은 `kofont.css`로 함께 넣습니다. 결과물은 상대 경로를 쓰지 않고 루트 기준으로 동작하므로 GitHub Pages 프로젝트 경로에서도 그대로 열립니다(이 저장소는 `docs/`를 Pages 루트로 배포합니다).
 
-## Project Structure
+## 기술 상세
 
-The codebase is split so you can keep the engine and swap out the street blocks for your own city:
+- **스택**: Three.js r188(WebGL2), esbuild, 바닐라 ES 모듈. 프레임워크나 물리 엔진 없이 직접 작성한 주행 모델을 씁니다.
+- **구조**: `src/look.js`가 진입점으로 카메라 연출, 입력, 게임 루프를 묶고, `sim.js`(규칙)·`race.js`(표현)·`city.js`/`confed.js`/`absolute.js`(거리 구간)·`sign.js`(간판)·`comic.js`(예고편)로 나뉩니다.
+- **렌더링**: 정점 셰이더에서 정적 지오메트리를 합치고, 프래그먼트에서 만화풍 명암과 외곽선을 계산합니다. 그림자 맵은 한 장, 후처리는 단일 패스입니다.
+- **오디오**: WebAudio로 루프 재생과 실시간 합성을 섞고, 첫 터치 이후에만 컨텍스트를 엽니다(브라우저 정책).
+- **저장**: `localStorage` 세 키만 사용합니다. 기록은 차종별 최고 시간, 도색은 차종별 색·줄무늬입니다.
 
-### Core Engine & Rendering (reusable)
-- `src/look.js` - Main entry point, camera choreography (live 3D menu, car rollouts, grid orbit, chase cam, finish pan), input, and game loop.
-- `src/ink.js` - Custom hand-inked / cel-shaded WebGL2 shaders, `CarShadow`, and post-processing (`Out` outlines, bloom, speed lines, paper grain).
-- `src/gfx.js` - Geometry builder (`B`), procedural `canvas()` / `tex()` helpers, mobile texture downscaling (`flush()`), and render target setup.
-- `src/tight.js` - Static geometry deduplication, quantization, spatial slicing along the road, and GPU upload / CPU buffer cleanup.
-- `src/road.js`, `src/sign.js` - Asphalt decal menu, floating title marquee, countdown digits, and finish board.
+## 검증 범위
 
-### Cars, Gameplay & Audio (reusable)
-- `src/rig.js`, `src/volt.js`, `src/moose.js`, `src/slider.js` - Player car rig, live paint/stripe repainting, and the 3 playable cars.
-- `src/sim.js`, `src/race.js`, `src/boon.js` - Driving physics, traffic spawning, cross-street events, and power-ups.
-- `src/traffic.js` - Oncoming traffic and city service vehicles (transit bus, fire truck, garbage truck, school bus, police, vans).
-- `src/sound.js`, `src/engines.js`, `src/tune.js` - Web Audio engine playback and baked RPM loops + synthwave score.
-- `tools/music.js` - Procedural synthwave track generator.
+- 빌드 성공, 페이지 로드, 한국어 문구 표시(로딩·소개·기여자)를 PC 폭 1280×800에서 확인했습니다.
+- 이 환경은 GPU가 없어 WebGL 셰이더 컴파일이 실패합니다. 그래서 3D 거리·차량·간판이 실제로 그려지는 모습과 주행 감각은 여기서 확인하지 못했습니다. GPU가 있는 브라우저에서 확인해 주세요.
 
-### Street Blocks (replace these for your own city)
-- `src/confed.js` - Street orchestrator, road/asphalt, sky dome, and block assembly.
-- `src/city.js`, `src/osm.json`, `src/town.js` - Background skyline and OpenStreetMap building footprints.
-- `src/stop.js`, `src/stops.js`, `src/arts.js`, `src/square.js`, `src/kariya.js`, `src/duke.js`, `src/corner.js`, `src/north.js`, `src/absolute.js`, `src/finale.js` - Individual blocks along the mile, from start intersection to finish bridge.
-- `src/trees.js`, `src/people.js`, `src/life.js`, `src/local.js`, `src/sky.js`, `src/architect.js`, `src/paint.js` - Trees with LOD, pedestrians, local characters, sky events, and rival posters.
+## 크레딧과 라이선스
 
-### In-Engine Trailer
-- `src/comic.js` - 30-second in-engine promo cutscene ("Who is Architect") running directly on the game map.
-- `tools/clip.js` - Helper to capture/export the trailer from the browser.
-
-## How to Build Your Own City's Mile (Workflow)
-
-This game and its 30-second trailer were built in 2 Claude Code sessions (Opus 5.6) and audited for mobile memory with Antigravity and Codex. If you want to fork this repo and build a 1-mile race on your own city's main street:
-
-1. **Pick 1 straight mile of a central street and build the first intersection as a live 3D menu.**
-   A straight line splits cleanly into block files, and night lighting hides simple geometry. Start with one intersection and 3 cars, with the camera flying inside the 3D scene (pick a car -> car rolls forward -> camera sweeps to the nose for painting -> orbits over the roof to the starting grid). Lock in the shader/style using real video and screenshot references before building the rest of the map.
-2. **Build block by block using OSM footprints and real street photos.**
-   Drop in OpenStreetMap building outlines (`src/osm.json`) and walk the mile block by block with street photos (~90 photos were used here). Fast city recognition comes from street furniture and city services as much as hero buildings: local transit buses, fire trucks, garbage trucks, exact road markings, bike lanes, bus stops, footpaths, street signs, and stylized versions of real plaza cafes/banks in their actual spots.
-3. **Layer gameplay on top of the finished street.**
-   Hook your new street blocks into `src/confed.js`, set your start/finish coordinates, and reuse the existing 3-car physics, traffic, cross-street events, power-ups, and rival target time (`29.00s`).
-4. **Customize engine audio.**
-   Engine loops in `src/engines.js` were recorded from a locally compiled physical cylinder-pressure simulator ([Meenic/firing-order](https://github.com/Meenic/firing-order)) plus a custom EV whine, baked straight into `sound.json`.
-5. **Direct a 30-second trailer in a second session on the same map.**
-   Adapt `src/comic.js` camera keyframes to your street's landmarks. No Blender or After Effects required; the same Three.js scene produces both the in-game cutscene and MP4s for posting.
-6. **Profile mobile memory in a fresh session before shipping.**
-   Long creative sessions cause tunnel vision. Before deploying, run a real V8 heap snapshot and WebGL2 texture/buffer profile on a mobile viewport (390x844 @ dpr=2), test car repainting and screen rotation/resize, and verify on a real phone.
-
-## Credits
-
-- **3D Engine:** [Three.js](https://threejs.org/)
-- **Engine Sound Simulation:** Engine loops computed with [firing-order](https://github.com/Meenic/firing-order) (MIT License, (c) 2026 Meenic)
-- **Map Data:** Building contours derived from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
-
-## Support
-
-If you enjoyed the game or used this repo to build your own city's mile, you can support the project [here](https://buy.stripe.com/fZucN696b6Ms5PU1J22ZO00).
-
-## License
-
-MIT
+- 원작: **Sauga Mile: Beat the Architect** by [GrantBrick](https://github.com/GrantBrick/sauga-mile), MIT License.
+- 3D 엔진: [Three.js](https://threejs.org/) (MIT)
+- 엔진음 계산: [firing-order](https://github.com/Meenic/firing-order) (MIT, © 2026 Meenic)
+- 지도 데이터: [OpenStreetMap](https://www.openstreetmap.org/copyright) 기여자
+- 한국어판: 비공식 번역판입니다. 원작자가 내려 달라고 요청하면 이 저장소와 배포를 비공개로 전환합니다.

@@ -11,7 +11,7 @@ const C=[ // [высота, вбок]
  [[.36,.34,.31,.30,.285,.27,.265,.265,.27,.28,.27,.25,.235],[.92,.975,1.015,1.03,.985,.94,.925,.925,.955,.995,.985,.935,.85]],
  [[.27,.22,.17,.15,.14,.135,.135,.135,.135,.135,.135,.135,.135],[.84,.89,.93,.95,.92,.885,.87,.87,.89,.92,.91,.86,.77]]];
 const WX=[-1.34,1.40],WR=[.375,.355],RA=[.435,.41],BU=[.012,-.006,.012,-.020,-.012,.004];
-export class Slider extends Rig{constructor(o={}){super({X0,C,WX,WR,RA,BU,color:RED,stripe:'maple',...o});const R=this,add=(g,m)=>R.add(g,m),W=C1;R.kind='slider';R.name='SLIDER';R.say='GOES SIDEWAYS';R.H=1.5;R.num='905';R.hull();
+export class Slider extends Rig{constructor(o={}){super({X0,C,WX,WR,RA,BU,color:RED,stripe:'maple',...o});const R=this,add=(g,m)=>R.add(g,m),W=C1;R.kind='slider';R.name='슬라이더';R.say='옆으로 미끄러진다';R.H=1.5;R.num='905';R.hull();
   const flat=R.flat=hero({shine:.35}),dark=hero({color:'#0b0e18',rim:.1}),b=new B();
   // днище и торцы
   R.cap(R.L0+.012,-1,dark);R.cap(R.L1-.012,1,dark);b.box(4.1,.05,1.5,'#0b0e18',[0,.16,0],[0,0,0],70);b.box(2.0,.45,1.45,'#0b0e18',[0,.42,0],[0,0,0],70);

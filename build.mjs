@@ -21,6 +21,8 @@ for (const [fam, pkg] of [
   }
 }
 
+css += fs.readFileSync('kofont.css', 'utf8');
+
 // Redirect ./gfx.js imports to ./ink.js for the hand-inked cel-shaded pipeline
 const ink = {
   name: 'ink',

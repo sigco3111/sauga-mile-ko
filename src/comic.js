@@ -4,7 +4,7 @@
 import {THREE,B,V,PI,U,S,SUN,NOISE,CarShadow,clamp,lerp,rr,rnd,reseed,canvas,tex,paint,fx,withAid,stroke,mergeGeometries} from './ink.js';
 import {Slider} from './slider.js';
 import {leafPath} from './rig.js';
-const SF='"Sofia Sans Extra Condensed"',IK='#0b0c14',ease=t=>{t=clamp(t);return t*t*(3-2*t)},seg=(t,a,b)=>ease((t-a)/(b-a)),lin=(t,a,b)=>clamp((t-a)/(b-a)),hero=o=>paint({hero:1,rim:.5,...o});
+const SF='"Sofia Sans Extra Condensed","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif',IK='#0b0c14',ease=t=>{t=clamp(t);return t*t*(3-2*t)},seg=(t,a,b)=>ease((t-a)/(b-a)),lin=(t,a,b)=>clamp((t-a)/(b-a)),hero=o=>paint({hero:1,rim:.5,...o});
 // ---- время, секунды
 const START=1.35,WIPE=.42,DOOR=2.15,RUN0=2.3,POLE=4.35,SLAP=4.84,RUN1=5.5,VLT=7.2,SEAT=8.2,GO=12.6,FINISH=25.1,END=30.15;
 const LINE=-441.5,LZ=6.65;
@@ -283,7 +283,7 @@ export class Comic{
     // последний кадр меню: ролик рвёт его тушью и сразу начинается у дверей, без вывески и ряда машин
     {const Z=out.r.getDrawingBufferSize(new THREE.Vector2()),Pose=Object.getPrototypeOf(out);this.snap.setSize(Z.x,Z.y);out.pass=(m,q)=>Pose.pass.call(out,m,q===null?this.snap:q);Pose.draw.call(out,scene,cam);delete out.pass}
     this.act.visible=this.set.visible=true;out.draw=(s,c)=>this.draw(s,c);
-    const st=this.css=document.createElement('style');st.textContent=CSS;const d=this.dom=document.createElement('div');d.id='cmc';d.innerHTML='<div class="sk">SKIP</div>';this.cards.forEach(c=>{c.style.transition='';c.style.opacity=1;c.style.visibility='hidden'});d.append(...this.cards);document.head.append(st);document.body.append(d);this.sk=d.firstChild;this.touch=matchMedia('(pointer:coarse)').matches;
+    const st=this.css=document.createElement('style');st.textContent=CSS;const d=this.dom=document.createElement('div');d.id='cmc';d.innerHTML='<div class="sk">건너뛰기</div>';this.cards.forEach(c=>{c.style.transition='';c.style.opacity=1;c.style.visibility='hidden'});d.append(...this.cards);document.head.append(st);document.body.append(d);this.sk=d.firstChild;this.touch=matchMedia('(pointer:coarse)').matches;
     const t0=performance.now();this.key=e=>{if(e.type=='keydown'&&(e.code=='KeyM'||/^(Shift|Control|Alt|Meta|F\d)/.test(e.code)||e.metaKey||e.ctrlKey))return;if(e.target&&e.target.closest&&e.target.closest('#snd'))return;e.stopPropagation();if(e.type=='keydown')e.preventDefault();if(e.repeat||performance.now()-t0<350)return;if(e.type=='keydown'||e.type=='pointerdown')this.skip()};this.ev=['keydown','keyup','pointerdown','pointerup','pointermove','click'];this.ev.forEach(n=>addEventListener(n,this.key,true));this.fx('open')}
   skip(){if(this.on!=1)return;this.leave(2)}
   leave(kind){this.on=2;this.kind=kind;this.o=0;this.freeze=1;this.sk.style.opacity=0;for(const {style:c} of this.cards){c.transition='opacity .16s';c.opacity=0}}
@@ -370,7 +370,7 @@ export class Comic{
     const s=this.ctx.sound&&this.ctx.sound();if(s&&s.tick)s.tick(dt,{menu:false,car:t>8.98&&t<END+.4?'slider':null,v:Math.min(this.v,68),run:t>GO,rev:t>GO-.55&&t<GO?.9:t>11.3&&t<11.75?.6:0,gas:t>GO&&t<25.2?1:0,brake:false,spin:t>GO&&t<GO+.8,yaw:0,vol:t>8.7&&t<11.1?.5:t>END?0:t>26.6?.22:t>24.4?lerp(.62,.22,seg(t,24.4,25.6)):.62});
     // надписи: время и последняя строка
     {const q=this.cards[0].style,a=START+.55,b=4.05,on=t>a&&t<b+.3;q.visibility=on?'visible':'hidden';if(on){const [W,H]=this.ctx.size(),w=Math.min(W*.62,H*.52),u=1-Math.exp(-(t-a)*11),v=lin(t,b,b+.28)**2;q.width=w+'px';q.left=(W<H?.02:.035)*W+'px';q.top=(W<H?.11:.09)*H+'px';q.transform=`translateX(${(-(1-u)*1.25-v*1.4)*w}px) scale(${1+.10*Math.exp(-(t-a)*6)})`}}
-    if(t>END){this.sk.style.opacity=t>END+2.4?.8:0;this.sk.textContent=this.touch?'TAP':'PRESS ANY KEY'}}
+    if(t>END){this.sk.style.opacity=t>END+2.4?.8:0;this.sk.textContent=this.touch?'탭':'아무 키나 누르세요'}}
   // последний титр: та же вывеска, что висит над стартом, только без доски. Буквы падают на тросах по одной, табличка откидывается следом
   sign(t){const m=this.ctx.title;if(!m||!m.L||!m.S)return null;const W=this.ctx.size(),as=W[0]/W[1],D=9,S=2*D*Math.tan((as<1?72:54)*PI/360),q=S/m.S*.90,all=[m.g,m.bg,m.sub,m.wire,...m.L.map(l=>l.g)],sv=all.map(o=>[o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible]),f=m.L[2],fv=[f.front.visible,f.dark.visible];
     const P=V(-451.2,1.05,6.75),F=V(-430,as<1?3.2:3.5,6.4).sub(P).normalize(),R=V().crossVectors(F,V(0,1,0)).normalize(),Up=V().crossVectors(R,F),u=t-END;
